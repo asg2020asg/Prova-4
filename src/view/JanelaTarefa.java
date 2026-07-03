@@ -7,11 +7,12 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.sql.*;
+import java.sql.SQLException;
+import java.util.List;
 
 public class JanelaTarefa extends JFrame {
     private TarefaController controller = new TarefaController();
-    private ProjetoDao projetoDao = new ProjetoDao();
+    private ProjetoDao projetoDao = new ProjetoDao(); // Atributo mantido
     private JTextField txtId, txtTitulo, txtResponsavel;
     private JComboBox<String> abaPrioridade, abaProjeto;
     private JButton botaoSalvar, botaoExcluir;
@@ -58,7 +59,7 @@ public class JanelaTarefa extends JFrame {
 
         panel.add(new JLabel("Projeto:"));
         abaProjeto = new JComboBox<>();
-        carregarProjetos();
+        carregarProjetos(); // Chama o método refatorado
         panel.add(abaProjeto);
 
         return panel;
@@ -110,22 +111,14 @@ public class JanelaTarefa extends JFrame {
     private void carregarProjetos() {
         abaProjeto.removeAllItems();
         try {
-            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/gerenciamento_software", "root", "asg2020asg");
-            String sql = "SELECT id, nome FROM projeto ORDER BY nome";
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery(sql);
+            // A View agora apenas solicita a lista para o DAO
+            List<Projeto> lista = projetoDao.listarTodos();
 
-            while (rs.next()) {
-                int id = rs.getInt("id");
-                String nome = rs.getString("nome");
-                abaProjeto.addItem(id + " - " + nome);
+            for (Projeto p : lista) {
+                abaProjeto.addItem(p.getId() + " - " + p.getNome());
             }
-
-            rs.close();
-            stmt.close();
-            conn.close();
         } catch (SQLException e) {
-            txtResultado.setText("Erro ao carregar projetos: " + e.getMessage());
+            txtResultado.setText("Erro ao carregar projetos do banco: " + e.getMessage());
         }
     }
 
